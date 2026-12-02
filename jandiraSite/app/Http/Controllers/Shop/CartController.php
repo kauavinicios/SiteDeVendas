@@ -20,10 +20,14 @@ class CartController extends Controller
         private readonly CartService $cart,
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $cart = $this->cart->refresh();
         $total = $this->cart->total();
+
+        if (! $request->user() && ! empty($cart)) {
+            $request->session()->put('url.intended', route('cart.index'));
+        }
 
         return view('cart.index', compact('cart', 'total'));
     }

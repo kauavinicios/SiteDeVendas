@@ -238,4 +238,79 @@ class OrderTest extends TestCase
             'user_id' => $customer->id,
         ]);
     }
+
+    public function test_guest_cannot_place_order_and_cart_prompts_login_with_intended_redirect(): void
+    {
+        $product = Product::factory()->create(['active' => true]);
+        $variant = ProductVariant::factory()->for($product)->create([
+            'price' => 120.00,
+            'stock' => 4,
+            'active' => true,
+        ]);
+
+        $this->post(route('cart.store'), [
+            'variant_id' => $variant->id,
+            'quantity' => 1,
+        ])->assertRedirect(route('cart.index'));
+
+        $this->get(route('cart.index'))
+            ->assertOk()
+            ->assertSee('Entre ou crie sua conta para finalizar')
+            ->assertDontSee('data-checkout-form')
+            ->assertSessionHas('url.intended', route('cart.index'));
+
+        $this->postJson(route('orders.store'), [
+            'customer_name' => 'Visitante Anônimo',
+            'customer_phone' => '67999990000',
+        ])->assertUnauthorized();
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertNotEmpty(session('cart', []));
+
+        $customer = User::factory()->customer()->create();
+
+        $loginResponse = $this->withHeaders(['X-Inertia' => 'true'])->post(route('login'), [
+            'email' => $customer->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($customer);
+        $loginResponse->assertStatus(409);
+        $loginResponse->assertHeader('X-Inertia-Location', route('cart.index'));
+        $this->assertNotEmpty(session('cart', []));
+    }
+
+    public function test_inactive_user_cannot_place_order(): void
+    {
+        $inactive = User::factory()->customer()->inactive()->create();
+        $product = Product::factory()->create(['active' => true]);
+        $variant = ProductVariant::factory()->for($product)->create([
+            'price' => 120.00,
+            'stock' => 4,
+            'active' => true,
+        ]);
+
+        $this->withSession([
+            'cart' => [
+                $variant->id => [
+                    'variant_id' => $variant->id,
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'product_slug' => $product->slug,
+                    'variant_name' => $variant->name,
+                    'price' => 120.0,
+                    'quantity' => 1,
+                ],
+            ],
+        ])
+            ->actingAs($inactive)
+            ->postJson(route('orders.store'), [
+                'customer_name' => $inactive->name,
+                'customer_phone' => '67999990000',
+            ])
+            ->assertForbidden();
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('orders', 0);
+    }
 }

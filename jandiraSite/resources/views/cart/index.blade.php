@@ -204,93 +204,121 @@
                             </strong>
                         </div>
 
-                        <form
-                            id="cart-checkout-form"
-                            action="{{ route('orders.store') }}"
-                            method="POST"
-                            class="mt-6 space-y-3 border-t border-[var(--color-border)] pt-5"
-                            data-checkout-form
-                        >
-                            @csrf
-
-                            <h3 class="text-sm font-semibold text-[var(--color-text)]">
-                                Seus dados para o pedido
-                            </h3>
-
-                            @php
-                                $checkoutUser = auth()->user();
-                            @endphp
-
-                            <div>
-                                <label for="checkout-name" class="mb-1 block text-xs font-medium text-[var(--color-text)]">
-                                    Nome completo *
-                                </label>
-                                <input
-                                    id="checkout-name"
-                                    type="text"
-                                    name="customer_name"
-                                    value="{{ old('customer_name', $checkoutUser?->name) }}"
-                                    required
-                                    placeholder="Seu nome completo"
-                                    class="h-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                                >
-                            </div>
-
-                            <div>
-                                <label for="checkout-phone" class="mb-1 block text-xs font-medium text-[var(--color-text)]">
-                                    WhatsApp / Telefone *
-                                </label>
-                                <input
-                                    id="checkout-phone"
-                                    type="text"
-                                    name="customer_phone"
-                                    value="{{ old('customer_phone', $checkoutUser?->phone) }}"
-                                    required
-                                    placeholder="(67) 99999-9999"
-                                    class="h-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                                >
-                            </div>
-
-                            <div>
-                                <label for="checkout-email" class="mb-1 block text-xs font-medium text-[var(--color-text)]">
-                                    E-mail (opcional)
-                                </label>
-                                <input
-                                    id="checkout-email"
-                                    type="email"
-                                    name="customer_email"
-                                    value="{{ old('customer_email', $checkoutUser?->email) }}"
-                                    placeholder="seu@email.com"
-                                    class="h-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                                >
-                            </div>
-
-                            <div>
-                                <label for="checkout-notes" class="mb-1 block text-xs font-medium text-[var(--color-text)]">
-                                    Observações (opcional)
-                                </label>
-                                <textarea
-                                    id="checkout-notes"
-                                    name="notes"
-                                    rows="2"
-                                    placeholder="Preferência de entrega, retirada ou recado..."
-                                    class="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                                ></textarea>
-                            </div>
-
-                            <button
-                                type="submit"
-                                class="store-button-primary mt-2 w-full"
-                                data-order-url="{{ route('orders.store') }}"
-                                data-cart-checkout
+                        @auth
+                            <form
+                                id="cart-checkout-form"
+                                action="{{ route('orders.store') }}"
+                                method="POST"
+                                class="mt-6 space-y-3 border-t border-[var(--color-border)] pt-5"
+                                data-checkout-form
                             >
-                                Finalizar e pagar com InfinitePay
-                            </button>
+                                @csrf
 
-                            <p class="text-[11px] leading-relaxed text-[var(--color-text-muted)]">
-                                Pagamento seguro via Pix ou cartão de crédito pela InfinitePay. Não armazenamos dados do seu cartão.
-                            </p>
-                        </form>
+                                <h3 class="text-sm font-semibold text-[var(--color-text)]">
+                                    Seus dados para o pedido
+                                </h3>
+
+                                @php
+                                    $checkoutUser = auth()->user();
+                                @endphp
+
+                                <div>
+                                    <label for="checkout-name" class="mb-1 block text-xs font-medium text-[var(--color-text)]">
+                                        Nome completo *
+                                    </label>
+                                    <input
+                                        id="checkout-name"
+                                        type="text"
+                                        name="customer_name"
+                                        value="{{ old('customer_name', $checkoutUser?->name) }}"
+                                        required
+                                        placeholder="Seu nome completo"
+                                        class="h-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label for="checkout-phone" class="mb-1 block text-xs font-medium text-[var(--color-text)]">
+                                        WhatsApp / Telefone *
+                                    </label>
+                                    <input
+                                        id="checkout-phone"
+                                        type="text"
+                                        name="customer_phone"
+                                        value="{{ old('customer_phone', $checkoutUser?->phone) }}"
+                                        required
+                                        placeholder="(67) 99999-9999"
+                                        class="h-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label for="checkout-email" class="mb-1 block text-xs font-medium text-[var(--color-text)]">
+                                        E-mail (opcional)
+                                    </label>
+                                    <input
+                                        id="checkout-email"
+                                        type="email"
+                                        name="customer_email"
+                                        value="{{ old('customer_email', $checkoutUser?->email) }}"
+                                        placeholder="seu@email.com"
+                                        class="h-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label for="checkout-notes" class="mb-1 block text-xs font-medium text-[var(--color-text)]">
+                                        Observações (opcional)
+                                    </label>
+                                    <textarea
+                                        id="checkout-notes"
+                                        name="notes"
+                                        rows="2"
+                                        placeholder="Preferência de entrega, retirada ou recado..."
+                                        class="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
+                                    ></textarea>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    class="store-button-primary mt-2 w-full"
+                                    data-order-url="{{ route('orders.store') }}"
+                                    data-cart-checkout
+                                >
+                                    Finalizar e pagar com InfinitePay
+                                </button>
+
+                                <p class="text-[11px] leading-relaxed text-[var(--color-text-muted)]">
+                                    Pagamento seguro via Pix ou cartão de crédito pela InfinitePay. Não armazenamos dados do seu cartão.
+                                </p>
+                            </form>
+                        @else
+                            <div class="mt-6 space-y-3 border-t border-[var(--color-border)] pt-5">
+                                <h3 class="text-sm font-semibold text-[var(--color-text)]">
+                                    Entre ou crie sua conta para finalizar
+                                </h3>
+
+                                <p class="text-xs leading-relaxed text-[var(--color-text-muted)]">
+                                    Para concluir sua compra com segurança e acompanhar seus pedidos, faça login ou cadastre-se. Os itens do seu carrinho serão mantidos.
+                                </p>
+
+                                <div class="space-y-2 pt-1">
+                                    <a
+                                        href="{{ route('login') }}"
+                                        class="store-button-primary block w-full text-center"
+                                    >
+                                        Entrar para finalizar
+                                    </a>
+
+                                    <a
+                                        href="{{ route('register') }}"
+                                        class="store-button-secondary block w-full text-center"
+                                    >
+                                        Criar conta gratuita
+                                    </a>
+                                </div>
+                            </div>
+                        @endauth
 
                         <a href="{{ route('products.index') }}" class="store-cart-continue">
                             Continuar comprando

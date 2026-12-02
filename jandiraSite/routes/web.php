@@ -71,10 +71,6 @@ Route::delete('/carrinho', [CartController::class, 'clear'])
     ->middleware('throttle:60,1')
     ->name('cart.clear');
 
-Route::post('/pedidos', [OrderController::class, 'store'])
-    ->middleware('throttle:15,1')
-    ->name('orders.store');
-
 Route::get('/checkout/retorno', CheckoutReturnController::class)
     ->middleware('throttle:30,1')
     ->name('checkout.return');
@@ -88,6 +84,10 @@ Route::post('/alertas-estoque', [StockAlertController::class, 'store'])
     ->name('stock-alerts.store');
 
 Route::middleware(['auth', 'active'])->group(function () {
+    Route::post('/pedidos', [OrderController::class, 'store'])
+        ->middleware('throttle:15,1')
+        ->name('orders.store');
+
     Route::get('/minha-conta', [AccountController::class, 'index'])
         ->name('account.index');
 

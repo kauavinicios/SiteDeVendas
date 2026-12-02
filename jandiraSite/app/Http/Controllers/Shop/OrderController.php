@@ -26,6 +26,9 @@ class OrderController extends Controller
         OrderPaymentService $orderPaymentService,
         InfinitePayService $infinitePay,
     ): JsonResponse {
+        $user = $request->user();
+        abort_unless($user !== null, 401);
+
         if ($request->has('customer_email')) {
             $email = Str::lower(trim((string) $request->input('customer_email')));
             $request->merge([
@@ -54,7 +57,7 @@ class OrderController extends Controller
             ], 422);
         }
 
-        $order = DB::transaction(function () use ($request, $validated, $cartItems): Order {
+        $order = DB::transaction(function () use ($user, $validated, $cartItems): Order {
             $variants = ProductVariant::query()
                 ->with('product')
                 ->whereIn('id', array_keys($cartItems))
@@ -111,7 +114,7 @@ class OrderController extends Controller
 
             $order = Order::create([
                 'code' => Order::generateCode(),
-                'user_id' => $request->user()?->id,
+                'user_id' => $user->id,
                 'customer_name' => trim($validated['customer_name']),
                 'customer_email' => $validated['customer_email'] ?? null,
                 'customer_phone' => trim($validated['customer_phone']),

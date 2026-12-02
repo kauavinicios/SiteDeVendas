@@ -125,6 +125,8 @@ class InfinitePayCheckoutFlowTest extends TestCase
             ], 200),
         ]);
 
+        $customer = User::factory()->customer()->create();
+
         $product = Product::factory()->create(['active' => true]);
         $variant = ProductVariant::factory()->for($product)->create([
             'price' => 150.00,
@@ -132,12 +134,12 @@ class InfinitePayCheckoutFlowTest extends TestCase
             'active' => true,
         ]);
 
-        $this->post(route('cart.store'), [
+        $this->actingAs($customer)->post(route('cart.store'), [
             'variant_id' => $variant->id,
             'quantity' => 1,
         ]);
 
-        $this->postJson(route('orders.store'), [
+        $this->actingAs($customer)->postJson(route('orders.store'), [
             'customer_name' => 'Cliente Teste',
             'customer_phone' => '67999990000',
         ])->assertCreated();
@@ -184,6 +186,11 @@ class InfinitePayCheckoutFlowTest extends TestCase
             ], 200),
         ]);
 
+        $customer = User::factory()->customer()->create([
+            'name' => 'Mariana Dias',
+            'phone' => '67999995555',
+        ]);
+
         $product = Product::factory()->create(['active' => true]);
         $variant = ProductVariant::factory()->for($product)->create([
             'price' => 100.00,
@@ -191,12 +198,12 @@ class InfinitePayCheckoutFlowTest extends TestCase
             'active' => true,
         ]);
 
-        $this->post(route('cart.store'), [
+        $this->actingAs($customer)->post(route('cart.store'), [
             'variant_id' => $variant->id,
             'quantity' => 2,
         ]);
 
-        $this->postJson(route('orders.store'), [
+        $this->actingAs($customer)->postJson(route('orders.store'), [
             'customer_name' => 'Mariana Dias',
             'customer_phone' => '67999995555',
         ])->assertCreated();
@@ -255,6 +262,11 @@ class InfinitePayCheckoutFlowTest extends TestCase
             ], 500),
         ]);
 
+        $customer = User::factory()->customer()->create([
+            'name' => 'Patrícia Alves',
+            'phone' => '67999994444',
+        ]);
+
         $product = Product::factory()->create(['active' => true]);
         $variant = ProductVariant::factory()->for($product)->create([
             'price' => 90.00,
@@ -262,12 +274,12 @@ class InfinitePayCheckoutFlowTest extends TestCase
             'active' => true,
         ]);
 
-        $this->post(route('cart.store'), [
+        $this->actingAs($customer)->post(route('cart.store'), [
             'variant_id' => $variant->id,
             'quantity' => 1,
         ]);
 
-        $this->postJson(route('orders.store'), [
+        $this->actingAs($customer)->postJson(route('orders.store'), [
             'customer_name' => 'Patrícia Alves',
             'customer_phone' => '67999994444',
         ])->assertStatus(502)->assertJsonPath('success', false);
